@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Souls 3D - Cathedral of Shadows</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+}
+
+.hidden { display: none !important; }
+.glow-text {
+    text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor;
+}
+.gem-text { color: #00ffff; }
+.gold-text { color: #ffd700; }
+.danger-text { color: #ff4444; }
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1000;
+}
+
+#main-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, #2a1a3a 0%, #1a1a2a 50%, #0a0a1a 100%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+}
+
+.menu-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
+.title {
+    font-size: 5rem;
+    font-weight: 900;
+    color: #ff4444;
+    letter-spacing: 1rem;
+    margin-bottom: 3rem;
+    animation: titleFloat 3s ease-in-out infinite;
+    text-transform: uppercase;
+}
+
+@keyframes titleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.stats-display {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    justify-content: center;
+}
+
+.stat-card {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 1.5rem 2.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 68, 68, 0.5);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.btn {
+    position: relative;
+    padding: 1.2rem 3rem;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.2rem;
+    transition: all 0.3s;
+    overflow: hidden;
+    min-width: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+    color: #fff;
+    box-shadow: 0 8px 25px rgba(255, 68, 68, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #4a4a5a 0%, #2a2a3a 100%);
+    color: #fff;
+}
+
+.btn-icon {
+    font-size: 1.5rem;
+}
+
+#gear-shop {
+    overflow-y: auto;
+}
+
+.shop-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2a 0%, #2a1a2a 50%, #1a1a3a 100%);
+}
+
+.shop-content {
+    position: relative;
+    z-index: 2;
+    padding: 3rem;
+    min-height: 100vh;
+}
+
+.shop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.shop-title {
+    font-size: 3.5rem;
+    color: #ffd700;
+    font-weight: 900;
+}
+
+.gems-display {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    border: 2px solid rgba(0, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.gem-icon {
+    font-size: 2rem;
+}
+
+.gem-count {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #00ffff;
+}
+
+.gear-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.gear-item {
+    background: linear-gradient(135deg, rgba(42, 42, 58, 0.9) 0%, rgba(58, 58, 74, 0.9) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 2rem;
+    transition: all 0.4s;
+    position: relative;
+}
+
+.gear-item:hover {
+    transform: translateY(-10px);
+    border-color: #ffd700;
+}
+
+.gear-item.locked {
+    opacity: 0.5;
+}
+
+.gear-item.equipped {
+    border: 3px solid #00ff00;
+}
+
+.gear-item.equipped::after {
+    content: 'EQUIPPED';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #00ff00;
+    color: #000;
+    padding: 0.3rem 0.8rem;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.gear-icon {
+    font-size: 5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.gear-name {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+}
+
+.gear-desc {
+    color: #bbb;
+    text-align: center;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.gear-stats {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    font-size: 0.95rem;
+}
+
+.stat-positive {
+    color: #00ff88;
+    font-weight: bold;
+}
+
+.stat-negative {
+    color: #ff4444;
+    font-weight: bold;
+}
+
+.gear-cost {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #00ffff;
+    margin-bottom: 1.2rem;
+    padding: 0.5rem;
+    background: rgba(0, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+.gear-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.gear-btn {
+    flex: 1;
+    padding: 0.9rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.gear-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.gear-btn.buy {
+    background: linear-gradient(135deg, #00aaff 0%, #0088cc 100%);
+    color: #fff;
+}
+
+.gear-btn.equip {
+    background: linear-gradient(135deg, #00cc00 0%, #008800 100%);
+    color: #fff;
+}
+
+.gear-btn.equipped {
+    background: #444;
+    color: #888;
+}
+
+.btn-back {
+    background: linear-gradient(135deg, #4a4a5a 0%, #2a2a3a 100%);
+    color: #fff;
+    margin: 2rem auto;
+    display: block;
+}
+
+#game-canvas-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hud {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+}
+
+.hud-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.stat-icon {
+    font-size: 1.8rem;
+}
+
+.bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bar-bg {
+    position: relative;
+    width: 220px;
+    height: 28px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.bar {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    transition: width 0.4s ease;
+    border-radius: 12px;
+}
+
+.bar-health {
+    background: linear-gradient(90deg, #ff0000 0%, #ff4444 50%, #ff0000 100%);
+}
+
+.bar-stamina {
+    background: linear-gradient(90deg, #00ff00 0%, #44ff44 50%, #00ff00 100%);
+}
+
+.bar-mana {
+    background: linear-gradient(90deg, #0088ff 0%, #44aaff 50%, #0088ff 100%);
+}
+
+.bar-text {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #fff;
+    text-shadow: 0 0 5px #000;
+    min-width: 80px;
+}
+
+.controls-hint {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.85rem;
+    color: #ddd;
+}
+
+.info-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 100;
+}
+
+.info-card {
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    min-width: 180px;
+}
+
+.info-label {
+    color: #aaa;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.info-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.modal {
+    background: linear-gradient(135deg, rgba(42, 42, 58, 0.95) 0%, rgba(58, 58, 74, 0.95) 100%);
+    border: 3px solid #ffd700;
+    border-radius: 20px;
+    padding: 3rem;
+    max-width: 1000px;
+    width: 90%;
+}
+
+.modal-title {
+    text-align: center;
+    font-size: 3.5rem;
+    color: #ffd700;
+    margin-bottom: 1rem;
+    font-weight: 900;
+}
+
+.modal-subtitle {
+    text-align: center;
+    font-size: 1.3rem;
+    color: #bbb;
+    margin-bottom: 2.5rem;
+}
+
+.upgrades-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+}
+
+.upgrade-card {
+    background: linear-gradient(135deg, rgba(58, 58, 74, 0.8) 0%, rgba(74, 74, 90, 0.8) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.upgrade-card:hover:not(.disabled) {
+    transform: translateY(-8px);
+    border-color: #ffd700;
+}
+
+.upgrade-card.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.upgrade-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.upgrade-name {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ffd700;
+    margin-bottom: 0.8rem;
+}
+
+.upgrade-desc {
+    font-size: 0.9rem;
+    color: #ccc;
+    margin-bottom: 1rem;
+}
+
+.upgrade-cost {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #00ffff;
+}
+
+.btn-skip {
+    width: 100%;
+    background: linear-gradient(135deg, #4a4a5a 0%, #2a2a3a 100%);
+    color: #fff;
+}
+
+.death-content {
+    text-align: center;
+}
+
+.death-title {
+    font-size: 6rem;
+    color: #ff0000;
+    font-weight: 900;
+    margin-bottom: 3rem;
+    text-shadow: 0 0 20px #ff0000;
+    animation: deathPulse 2s ease-in-out infinite;
+}
+
+@keyframes deathPulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.05); opacity: 1; }
+}
+
+.death-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.death-stat {
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    min-width: 400px;
+}
+
+.death-stat.gems-stat {
+    border-color: rgba(0, 255, 255, 0.5);
+}
+
+.death-label {
+    font-size: 1.2rem;
+    color: #aaa;
+    text-transform: uppercase;
+}
+
+.death-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffd700;
+}
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="main-menu" class="screen">
+            <div class="menu-bg"></div>
+            <div class="menu-content">
+                <h1 class="title glow-text">DARK SOULS</h1>
+                <div class="stats-display">
+                    <div class="stat-card">
+                        <div class="stat-label">High Score</div>
+                        <div class="stat-value" id="high-score">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Gems</div>
+                        <div class="stat-value gem-text" id="total-gems">💎 0</div>
+                    </div>
+                </div>
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" id="start-btn">
+                        <span class="btn-icon">⚔️</span>
+                        <span>Start Game</span>
+                    </button>
+                    <button class="btn btn-secondary" id="shop-btn">
+                        <span class="btn-icon">🛒</span>
+                        <span>Gear Shop</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gear-shop" class="screen hidden">
+            <div class="shop-bg"></div>
+            <div class="shop-content">
+                <div class="shop-header">
+                    <h1 class="shop-title glow-text">⚔️ ARMORY ⚔️</h1>
+                    <div class="gems-display">
+                        <span class="gem-icon">💎</span>
+                        <span id="shop-gems" class="gem-count">0</span>
+                    </div>
+                </div>
+                <div class="gear-grid" id="gear-list"></div>
+                <button class="btn btn-back" id="back-btn">← Back to Menu</button>
+            </div>
+        </div>
+
+        <div id="game-canvas-container" class="hidden">
+            <canvas id="game-canvas"></canvas>
+            
+            <div class="hud">
+                <div class="hud-bars">
+                    <div class="stat-row">
+                        <span class="stat-icon">❤️</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-bg">
+                                <div class="bar bar-health" id="hp-bar"></div>
+                            </div>
+                            <span class="bar-text" id="hp-text">100/100</span>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-icon">⚡</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-bg">
+                                <div class="bar bar-stamina" id="sp-bar"></div>
+                            </div>
+                            <span class="bar-text" id="sp-text">100/100</span>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-icon">🔮</span>
+                        <div class="bar-wrapper">
+                            <div class="bar-bg">
+                                <div class="bar bar-mana" id="mp-bar"></div>
+                            </div>
+                            <span class="bar-text" id="mp-text">50/50</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls-hint">
+                    <div>WASD: Move | Space: Roll | Click: Attack</div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-card">
+                    <span class="info-label">Wave</span>
+                    <span class="info-value" id="wave-num">1</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Score</span>
+                    <span class="info-value" id="score-num">0</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Coins</span>
+                    <span class="info-value gold-text" id="coins-num">0</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Enemies</span>
+                    <span class="info-value danger-text" id="enemies-num">8</span>
+                </div>
+            </div>
+
+            <div id="wave-shop" class="overlay hidden">
+                <div class="modal">
+                    <h1 class="modal-title glow-text">WAVE COMPLETE!</h1>
+                    <p class="modal-subtitle">Choose Your Enhancement</p>
+                    <div class="upgrades-grid" id="upgrades-grid"></div>
+                    <button class="btn btn-skip" id="skip-btn">Skip & Continue →</button>
+                </div>
+            </div>
+
+            <div id="death-screen" class="overlay hidden">
+                <div class="death-content">
+                    <h1 class="death-title">YOU DIED</h1>
+                    <div class="death-stats">
+                        <div class="death-stat">
+                            <span class="death-label">Wave Reached</span>
+                            <span class="death-value" id="death-wave">1</span>
+                        </div>
+                        <div class="death-stat">
+                            <span class="death-label">Final Score</span>
+                            <span class="death-value" id="death-score">0</span>
+                        </div>
+                        <div class="death-stat gems-stat">
+                            <span class="death-label">Gems Earned</span>
+                            <span class="death-value gem-text">💎 <span id="gems-earned">0</span></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="menu-return-btn">Return to Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
